@@ -1,1 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Van-der Jo Company - Charging Center</title>
+<meta name="theme-color" content="#0f172a">
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0f172a;color:white;padding:12px}
+.header{background:#f59e0b;color:#111;padding:16px;border-radius:16px;text-align:center}
+.header h1{margin:0;font-size:22px}
+.header p{margin:4px 0 0;font-size:13px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.card{background:#1e293b;padding:14px;border-radius:14px}
+.card small{color:#94a3b8}
+.card b{font-size:20px;display:block;margin-top:4px}
+.green{color:#22c55e}.red{color:#ef4444}.gold{color:#f59e0b}
+.box{background:#1e293b;padding:14px;border-radius:14px;margin:10px 0}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;font-size:15px}
+input,select{background:#0f172a;color:white;border:1px solid #334155}
+button{background:#f59e0b;font-weight:bold;color:#111;cursor:pointer}
+.btn2{background:#22c55e}.btn3{background:#334155;color:white}
+table{width:100%;font-size:13px;border-collapse:collapse}
+td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tabs button{background:#334155;color:white}
+.tabs button.active{background:#f59e0b;color:#111}
+.hidden{display:none}
+</style>
+</head>
+<body>
 
+<div class="header">
+<h1>⚡ VAN-DER JO COMPANY</h1>
+<p>Charging Center | Company Account</p>
+<p id="dateNow"></p>
+</div>
+
+<div class="cards">
+<div class="card"><small>Total Income</small><b class="green" id="tIncome">SSP 0</b></div>
+<div class="card"><small>Total Expenses</small><b class="red" id="tExpense">SSP 0</b></div>
+<div class="card"><small>Balance</small><b class="gold" id="tBalance">SSP 0</b></div>
+<div class="card"><small>Net Worth</small><b id="tNet">SSP 0</b></div>
+</div>
+
+<div class="tabs">
+<button onclick="showTab('add',this)" class="active">+ Add Money</button>
+<button onclick="showTab('list',this)">📂 Records</button>
+<button onclick="showTab('bank',this)">🏦 Bank / ATM</button>
+</div>
+
+<div id="tab-add" class="box">
+<h3>Add Transaction</h3>
+<select id="type">
+<option value="income">💰 INCOME - Money In</option>
+<option value="expense">💸 EXPENSE - Money Out</option>
+</select>
+<select id="category">
+<option>Charging Income</option>
+<option>Building Cost - Construction</option>
+<option>Equipment - Chargers / Cables / Solar / Generator</option>
+<option>Rent Bill</option>
+<option>Electric Bill</option>
+<option>Salaries - Workers</option>
+<option>Transportation Cost</option>
+<option>Government Taxes / License</option>
+<option>Other Cost</option>
+</select>
+<input id="amount" type="number" placeholder="Amount in SSP - e.g. 50000">
+<input id="desc" placeholder="Details - e.g. Paid rent for December, Bought 20 chargers">
+<input id="person" placeholder="Person / Worker / Shop Name">
+<input id="receipt" placeholder="Receipt No / File No (optional)">
+<button class="btn2" onclick="addTx()">Save Transaction</button>
+<button class="btn3" onclick="clearAll()">Clear All Records</button>
+</div>
+
+<div id="tab-list" class="box hidden">
+<h3>All Records / Files</h3>
+<input id="search" oninput="render()" placeholder="Search... e.g. rent, salary">
+<table><thead><tr><th>Date</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="list"></tbody></table>
+</div>
+
+<div id="tab-bank" class="box hidden">
+<h3>Connect to Bank / ATM / Network</h3>
+<p style="font-size:13px;color:#94a3b8">Connect your company account using phone number. When you get API from bank, we activate real money transfer here.</p>
+<select id="network">
+<option>Digitel SSD</option>
+<option>Zain SSD</option>
+<option>KCB Bank</option>
+<option>Cooperative Bank</option>
+<option>Ivory Bank</option>
+<option>Equity Bank</option>
+<option>MTN MoMo</option>
+</select>
+<input id="phone" placeholder="Phone Number - e.g. 0920 000 000">
+<input id="acc" placeholder="Account Number (if bank)">
+<button onclick="connectBank()">Connect Account</button>
+<p id="bankStatus" style="font-size:13px;color:#22c55e"></p>
+<div style="background:#0f172a;padding:12px;border-radius:10px;margin-top:10px">
+<b>Company Assets for Net Worth</b>
+<input id="assetVal" type="number" placeholder="Total value of equipment - e.g. 850000" oninput="render()">
+<p style="font-size:12px;color:#94a3b8">Net Worth = Balance + Equipment Value. Update this when you buy new equipment.</p>
+</div>
+</div>
+
+<script>
+let txs = JSON.parse(localStorage.getItem('vdj_txs')||'[]');
+let asset = localStorage.getItem('vdj_asset')||0;
+document.getElementById('assetVal').value = asset;
+document.getElementById('dateNow').innerText = new Date().toDateString();
+function showTab(id,btn){
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+['add','list','bank'].forEach(t=>document.getElementById('tab-'+t).classList.add('hidden'));
+document.getElementById('tab-'+id).classList.remove('hidden');
+}
+function addTx(){
+let type=document.getElementById('type').value;
+let cat=document.getElementById('category').value;
+let amt=Number(document.getElementById('amount').value);
+let desc=document.getElementById('desc').value;
+let person=document.getElementById('person').value;
+let receipt=document.getElementById('receipt').value;
+if(!amt||!desc){alert('Please enter Amount and Details');return;}
+txs.unshift({type,cat,amt,desc,person,receipt,date:new Date().toLocaleDateString()});
+localStorage.setItem('vdj_txs',JSON.stringify(txs));
+document.getElementById('amount').value='';document.getElementById('desc').value='';
+render();alert('Saved!');
+}
+function render(){
+let inc=0,exp=0;
+let q=(document.getElementById('search')?.value||'').toLowerCase();
+let html='';
+txs.filter(t=>(t.cat+t.desc+t.person).toLowerCase().includes(q)).forEach((t,i)=>{
+if(t.type==='income')inc+=t.amt;else exp+=t.amt;
+let color=t.type==='income'?'#22c55e':'#ef4444';
+let sign=t.type==='income'?'+':'-';
+html+=`<tr><td>${t.date}<br><small>${t.person||''}</small></td><td>${t.cat}<br><small>${t.desc}</small><br><small>Receipt: ${t.receipt||'-'}</small></td><td style="color:${color}">${sign} ${t.amt.toLocaleString()}</td><td><button style="width:auto;padding:6px;background:#ef4444;color:white" onclick="delTx(${i})">X</button></td></tr>`;
+});
+document.getElementById('list').innerHTML=html||'<tr><td colspan=4>No records yet</td></tr>';
+// totals from ALL not filtered
+let ti=0,te=0;txs.forEach(t=>{if(t.type==='income')ti+=t.amt;else te+=t.amt;});
+let bal=ti-te;
+asset=Number(document.getElementById('assetVal').value||0);
+localStorage.setItem('vdj_asset',asset);
+let net=bal+asset;
+document.getElementById('tIncome').innerText='SSP '+ti.toLocaleString();
+document.getElementById('tExpense').innerText='SSP '+te.toLocaleString();
+document.getElementById('tBalance').innerText='SSP '+bal.toLocaleString();
+document.getElementById('tNet').innerText='SSP '+net.toLocaleString();
+}
+function delTx(i){if(confirm('Delete this record?')){txs.splice(i,1);localStorage.setItem('vdj_txs',JSON.stringify(txs));render();}}
+function clearAll(){if(confirm('Clear ALL records?')){txs=[];localStorage.removeItem('vdj_txs');render();}}
+function connectBank(){
+let n=document.getElementById('network').value;
+let p=document.getElementById('phone').value;
+if(!p){alert('Enter phone number');return;}
+document.getElementById('bankStatus').innerText='✅ '+n+' - '+p+' saved as Company Connected Account. Ready for real API activation.';
+localStorage.setItem('vdj_bank',n+' | '+p);
+}
+let savedBank=localStorage.getItem('vdj_bank');
+if(savedBank)document.getElementById('bankStatus').innerText='✅ Connected: '+savedBank;
+render();
+</script>
+</body>
+  </html>
