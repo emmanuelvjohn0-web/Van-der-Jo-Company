@@ -163,6 +163,11 @@ localStorage.setItem('vdj_bank',n+' | '+p);
 let savedBank=localStorage.getItem('vdj_bank');
 if(savedBank)document.getElementById('bankStatus').innerText='✅ Connected: '+savedBank;
 render();
+</script> 
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
 </script>
 </body>
   </html>
