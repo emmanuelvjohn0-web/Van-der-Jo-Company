@@ -1,1 +1,24 @@
-
+{
+  "name": "Van-der Jo Company - Charging Center Wau",
+  "short_name": "Van-der Jo",
+  "description": "Van-der Jo Company - Charging Center in Wau. Fast, safe & affordable phone charging. Power for Everyone!",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/724/724715.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/724/724715.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
