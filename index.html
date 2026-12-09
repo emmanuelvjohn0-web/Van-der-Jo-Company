@@ -32,8 +32,11 @@ td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
 </head>
 <body>
 
+</div>
 <div class="header">
 <h1>⚡ VAN-DER JO COMPANY</h1>
+<button onclick="enableNotifications()" style="background:#ffcc00;color:black;padding:10px;border:none;border-radius:10px;font-weight:bold;width:100%;margin:10px 0;">🔔 Enable Notifications</button>
+<button onclick="sendDailySummary()" style="background:#00cc66;color:white;padding:10px;border:none;border-radius:10px;font-weight:bold;width:100%;margin:5px 0;">📊 Send Today's Summary Now</button>
 <p>Charging Center | Company Account</p>
 <p id="dateNow"></p>
 </div>
@@ -165,9 +168,51 @@ if(savedBank)document.getElementById('bankStatus').innerText='✅ Connected: '+s
 render();
 </script> 
 <script>
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator) 
+{
   navigator.serviceWorker.register('./sw.js');
+}// === NOTIFICATIONS FOR VAN-DER JO ===
+function enableNotifications(){
+  if(!("Notification" in window)){ alert("This phone does not support notifications"); return; }
+  Notification.requestPermission().then(function(p){
+    if(p==="granted"){
+      alert("Notifications ON! You will get Daily Reminder + Low Balance Warning.");
+      new Notification("Van-der Jo ⚡", {body: "Notifications enabled! We will remind you every evening."});
+      scheduleDailyReminder();
+    } else {
+      alert("Please Allow notifications in Chrome settings.");
+    }
+  });
 }
+
+function checkLowBalance(){
+  // Change 10000 to your warning amount
+  let bal = parseFloat(localStorage.getItem('vdc_balance') || 0);
+  // We check the balance shown on screen
+  let balText = document.body.innerText.match(/Balance[\s\S]{0,20}SSP\s([\d,]+)/);
+  if(balText){
+    let b = parseFloat(balText[1].replace(/,/g,''));
+    if(b < 10000 && b > 0){
+      new Notification("Van-der Jo ⚡ Low Balance!", {body: "Warning! Your Balance is only SSP " + b.toLocaleString() + ". Don't spend more."});
+    }
+  }
+}
+
+function scheduleDailyReminder(){
+  // Remind at 8:00 PM every day
+  let now = new Date();
+  let target = new Date();
+  target.setHours(20,0,0,0);
+  if(target < now) target.setDate(target.getDate()+1);
+  let wait = target - now;
+  setTimeout(function(){
+    new Notification("Van-der Jo ⚡ Daily Reminder", {body: "It's 8pm. Did you record today's charging income?"});
+    scheduleDailyReminder();
+  }, wait);
+}
+
+// Check balance every time you save
+let oldSave = window.saveTransaction;
 </script>
 </body>
   </html>
